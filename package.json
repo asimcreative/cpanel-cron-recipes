@@ -1,6 +1,6 @@
 {
   "name": "cpanel-cron-recipes",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Ready-to-use cron job scripts for cPanel and shared hosting (Laravel scheduler and queue worker without Supervisor, WordPress real cron, MySQL backups with rotation, log cleanup, cache warming, SSL expiry checks) plus a cron expression explainer.",
   "type": "module",
   "private": true,
