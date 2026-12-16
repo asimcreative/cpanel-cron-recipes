@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cron Expression Explainer for cPanel: crontab to plain English and next run times</title>
+  <meta name="description" content="Paste a cron expression or a whole cPanel cron job line and read it in plain English, with the next run times, field by field meaning and warnings for common crontab mistakes. Plus ready cron scripts for Laravel, WordPress, backups and more.">
+  <meta name="author" content="Muhammad Asim Saleem">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0d0f14" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <link rel="canonical" href="https://asimcreative.github.io/cpanel-cron-recipes/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="cPanel Cron Recipes">
+  <meta property="og:title" content="Cron Expression Explainer for cPanel and shared hosting">
+  <meta property="og:description" content="Turn any cron expression into plain English with the next run times and mistake warnings. Ready cron scripts for the Laravel scheduler and queue, WordPress cron, MySQL backups, log cleanup, cache warming and SSL checks.">
+  <meta property="og:url" content="https://asimcreative.github.io/cpanel-cron-recipes/">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Cron Expression Explainer for cPanel">
+  <meta name="twitter:description" content="Cron expressions in plain English, next run times and crontab mistake checks. Runs in your browser.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    // Apply the saved or system theme before first paint.
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('ccr-theme'); } catch (e) {}
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#expression">Skip to the cron expression</a>
+
+  <noscript>
+    <p class="banner">The explainer needs JavaScript. The scripts and guides are on GitHub.</p>
+  </noscript>
+  <p class="banner" id="file-banner" hidden>
+    Browsers do not load JavaScript modules from <code>file://</code>.
+    Run <code>npx serve .</code> in this folder and open the address it prints.
+  </p>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./">
+        <img src="assets/favicon.svg" alt="" width="28" height="28">
+        <span>cPanel Cron Recipes</span>
+      </a>
+      <nav class="header-nav" aria-label="Main">
+        <a href="#explainer">Explainer</a>
+        <a href="#recipes">Recipes</a>
+        <a href="#syntax">Syntax</a>
+        <a href="https://github.com/asimcreative/cpanel-cron-recipes">GitHub</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme">
+          <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+          <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.4A8.5 8.5 0 1 1 10.6 3.5a6.6 6.6 0 0 0 9.9 9.9Z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap" id="explainer" aria-labelledby="title">
+      <h1 id="title">Cron expression explainer</h1>
+      <p class="lede">Paste a cron expression, or a whole line from cPanel's Cron Jobs page, and read it in plain English with the next run times and warnings for the classic crontab mistakes.</p>
+
+      <div class="card explainer">
+        <label class="input-label" for="expression">Cron expression or crontab line</label>
+        <div class="input-row">
+          <input id="expression" class="expression" type="text" value="*/5 * * * *" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="result-text error-text">
+          <button class="button" id="copy-link" type="button">Copy link</button>
+        </div>
+
+        <div class="presets" role="group" aria-label="cPanel common settings">
+          <span class="presets-label">cPanel common settings:</span>
+          <button type="button" data-preset="* * * * *">Once per minute</button>
+          <button type="button" data-preset="*/5 * * * *">Every 5 minutes</button>
+          <button type="button" data-preset="0,30 * * * *">Twice per hour</button>
+          <button type="button" data-preset="0 * * * *">Once per hour</button>
+          <button type="button" data-preset="0 0,12 * * *">Twice per day</button>
+          <button type="button" data-preset="0 0 * * *">Once per day</button>
+          <button type="button" data-preset="0 0 * * 0">Once per week</button>
+          <button type="button" data-preset="0 0 1,15 * *">1st and 15th</button>
+          <button type="button" data-preset="0 0 1 * *">Once per month</button>
+          <button type="button" data-preset="0 0 1 1 *">Once per year</button>
+        </div>
+
+        <div class="result" aria-live="polite">
+          <p class="result-text" id="result-text"></p>
+          <p class="error-text" id="error-text" role="alert" hidden></p>
+        </div>
+
+        <ol class="fields" id="fields" aria-label="Fields as cPanel shows them"></ol>
+
+        <div class="details">
+          <section class="panel" aria-labelledby="next-title">
+            <div class="panel-head">
+              <h2 id="next-title">Next runs</h2>
+              <div class="options">
+                <label><input type="checkbox" id="utc"> UTC</label>
+                <label><input type="checkbox" id="hour12"> 12-hour</label>
+              </div>
+            </div>
+            <ol class="runs" id="runs"></ol>
+            <p class="muted small" id="runs-note"></p>
+          </section>
+          <section class="panel" aria-labelledby="checks-title">
+            <h2 id="checks-title">Checks</h2>
+            <ul class="findings" id="findings"></ul>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="recipes" aria-labelledby="recipes-title">
+      <h2 id="recipes-title" class="section-title">Ready cron recipes for shared hosting</h2>
+      <p class="section-lede">Each script is one self-contained file: upload it to <code>/home/USER/cron/</code>, then add the cron line in cPanel &rsaquo; Cron Jobs. Replace <code>USER</code> with your cPanel username.</p>
+      <div class="recipes" id="recipe-list"></div>
+    </section>
+
+    <section class="wrap section" id="syntax" aria-labelledby="syntax-title">
+      <h2 id="syntax-title" class="section-title">Cron syntax in one minute</h2>
+      <pre class="diagram" aria-label="Cron field order"><code>┌───────── minute        0-59
+│ ┌─────── hour          0-23
+│ │ ┌───── day of month  1-31
+│ │ │ ┌─── month         1-12 or JAN-DEC
+│ │ │ │ ┌─ day of week   0-7 or SUN-SAT (0 and 7 = Sunday)
+│ │ │ │ │
+* * * * *  command to run</code></pre>
+      <div class="table-wrap">
+        <table>
+          <caption class="visually-hidden">Cron special characters</caption>
+          <thead><tr><th scope="col">Write</th><th scope="col">Means</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><td><code>*</code></td><td>every value</td><td><code>* * * * *</code> every minute</td></tr>
+            <tr><td><code>,</code></td><td>a list</td><td><code>0 9,13,18 * * *</code> at 09:00, 13:00 and 18:00</td></tr>
+            <tr><td><code>-</code></td><td>a range</td><td><code>0 9 * * 1-5</code> 09:00 Monday to Friday</td></tr>
+            <tr><td><code>/</code></td><td>a step</td><td><code>*/15 * * * *</code> every 15 minutes</td></tr>
+            <tr><td><code>@daily</code></td><td>shortcut for <code>0 0 * * *</code></td><td>also <code>@hourly @weekly @monthly @yearly @reboot</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="tips">
+        <li><strong>Day of month and day of week together mean OR.</strong> <code>0 0 1 * 1</code> runs on the 1st <em>and</em> on every Monday.</li>
+        <li><strong>Escape <code>%</code> as <code>\%</code>.</strong> In a crontab an unescaped percent sign ends the command.</li>
+        <li><strong>Use full paths.</strong> cron starts in your home folder with a tiny <code>PATH</code>: write <code>/usr/local/bin/php</code>, not <code>php</code>.</li>
+        <li><strong>cron emails what the job prints.</strong> Log to a file with <code>&gt;&gt; /home/USER/logs/job.log 2&gt;&amp;1</code>, or silence it with <code>&gt;/dev/null 2&gt;&amp;1</code>.</li>
+        <li><strong>Times are in the server's time zone,</strong> which is often not yours. Use the UTC switch above to compare.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>Everything runs in your browser. Nothing you type is sent anywhere.</p>
+      <p>
+        Built by <a href="https://www.asimsaleem.dev">Asim Saleem</a>
+        &middot; <a href="https://github.com/asimcreative/cpanel-cron-recipes">Source on GitHub</a>
+        &middot; MIT License
+      </p>
+    </div>
+  </footer>
+
+  <template id="recipe-template">
+    <article class="recipe card">
+      <h3 class="recipe-title"></h3>
+      <p class="recipe-text"></p>
+      <p class="recipe-meta"><span class="recipe-when"></span></p>
+      <pre class="recipe-line"><code></code></pre>
+      <div class="recipe-actions">
+        <button class="button small" type="button" data-action="explain">Explain schedule</button>
+        <button class="button small ghost" type="button" data-action="copy">Copy cron line</button>
+        <a class="button small ghost" data-action="source">View script</a>
+      </div>
+    </article>
+  </template>
+  <script>
+    if (location.protocol === 'file:') document.getElementById('file-banner').hidden = false;
+  </script>
+</body>
+</html>
