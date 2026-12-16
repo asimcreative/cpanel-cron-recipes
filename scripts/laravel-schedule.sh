@@ -84,6 +84,7 @@ acquire_lock() {
 main() {
     local app="${1:-${APP_DIR:-}}"
     [[ -n "$app" ]] || die "usage: $0 /path/to/laravel-app"
+    [[ "$app" == / ]] || app=${app%/}
     [[ -f "$app/artisan" ]] || die "no artisan file in $app (is this a Laravel app?)"
 
     local php
@@ -91,8 +92,9 @@ main() {
     [[ -n "$php" ]] || die "no PHP binary found; set PHP_BIN=/usr/local/bin/php"
 
     if [[ "${LOCK:-0}" == 1 ]]; then
-        local name
-        name="schedule-$(printf '%s' "$app" | tr -c 'A-Za-z0-9' '_')"
+        local name=${app%/}
+        name=${name##*/}
+        name="schedule-${name//[^A-Za-z0-9._]/_}-$(printf '%s' "$app" | cksum | cut -d' ' -f1)"
         if ! acquire_lock "$name"; then
             log "previous schedule:run in $app is still running, skipping this minute" >&2
             exit 0

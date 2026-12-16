@@ -120,6 +120,7 @@ build_args() {
 main() {
     local app="${1:-${APP_DIR:-}}"
     [[ -n "$app" ]] || die "usage: $0 /path/to/laravel-app"
+    [[ "$app" == / ]] || app=${app%/}
     [[ -f "$app/artisan" ]] || die "no artisan file in $app (is this a Laravel app?)"
 
     local workers=${WORKERS:-1}
