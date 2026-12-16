@@ -1,0 +1,35 @@
+{
+  "name": "cpanel-cron-recipes",
+  "version": "1.0.0",
+  "description": "Ready-to-use cron job scripts for cPanel and shared hosting (Laravel scheduler and queue worker without Supervisor, WordPress real cron, MySQL backups with rotation, log cleanup, cache warming, SSL expiry checks) plus a cron expression explainer.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "start": "npx serve ."
+  },
+  "keywords": [
+    "cron",
+    "cpanel",
+    "crontab",
+    "shared hosting",
+    "laravel scheduler",
+    "laravel queue",
+    "wordpress cron",
+    "mysql backup",
+    "cron expression"
+  ],
+  "author": "Muhammad Asim Saleem (https://www.asimsaleem.dev)",
+  "license": "MIT",
+  "homepage": "https://asimcreative.github.io/cpanel-cron-recipes/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/asimcreative/cpanel-cron-recipes.git"
+  },
+  "bugs": {
+    "url": "https://github.com/asimcreative/cpanel-cron-recipes/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

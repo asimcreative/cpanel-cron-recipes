@@ -1,0 +1,14 @@
+# Local copies of the scripts' settings and their output
+*.local.sh
+*.log
+*.sql
+*.sql.gz
+backups/
+
+# Tooling
+node_modules/
+coverage/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
