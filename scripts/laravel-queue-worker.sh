@@ -67,7 +67,12 @@ lock_owner_alive() {
     [[ "$pid" =~ ^[0-9]+$ ]] || return 1
     kill -0 "$pid" 2>/dev/null || return 1
     if [[ -r "/proc/$pid/cmdline" ]]; then
-        tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null | grep -q 'queue:work' && return 0
+        # Read the command line into a variable instead of piping it into
+        # `grep -q`: with pipefail, grep exiting early can make tr fail with
+        # SIGPIPE and the live worker would look dead (a duplicate starts).
+        local cmdline
+        cmdline=$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null) || cmdline=''
+        [[ "$cmdline" == *'queue:work'* ]] && return 0
         # The lock is written just before exec, so give a brand new lock a moment.
         [[ -n "$(find "$LOCK_PATH/pid" -newermt '5 seconds ago' 2>/dev/null)" ]] && return 0
         return 1

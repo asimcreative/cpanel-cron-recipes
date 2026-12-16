@@ -4,6 +4,29 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## 1.0.1 - 2026-12-16
+
+### Fixed
+
+- `laravel-queue-worker.sh`: the check whether the locked PID is still a
+  queue worker piped `/proc/<pid>/cmdline` into `grep -q`. Under `pipefail`,
+  grep exiting early can make the producer fail with SIGPIPE, so a live
+  worker could look dead and a duplicate worker would start. The command
+  line is now read into a variable and matched in bash.
+- `db-backup.sh`: the "Dump completed" footer check uses the same pattern
+  instead of `... | grep -q`.
+
+### Added
+
+- A test that fails if any script ends a pipeline in `grep -q`.
+
+### Changed
+
+- README: "the versions that hold up in production" is replaced by what the
+  recipes avoid and how they are tested, with the advice to run a recipe by
+  hand once before adding the cron line. The static "tests" badge is
+  removed; `npm test` is documented in the README.
+
 ## 1.0.0 - 2026-12-16
 
 First public release.

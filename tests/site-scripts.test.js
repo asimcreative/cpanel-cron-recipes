@@ -390,6 +390,19 @@ test('ssl-expiry-check: usage error without hosts', opts, async (t) => {
   assert.match(r.stderr, /usage:/);
 });
 
+test('no script ends a pipeline in grep -q (SIGPIPE under pipefail)', () => {
+  // With `set -o pipefail`, `producer | grep -q x` can fail although x was
+  // found: grep exits on the first match and the producer dies of SIGPIPE.
+  const dir = path.join(import.meta.dirname, '..', 'scripts');
+  for (const file of fs.readdirSync(dir)) {
+    const lines = fs.readFileSync(path.join(dir, file), 'utf8').split('\n');
+    lines.forEach((line, i) => {
+      if (/^\s*#/.test(line)) return;
+      assert.doesNotMatch(line, /\|\s*grep\s+(-\w*q|--quiet)/, `${file}:${i + 1}: ${line.trim()}`);
+    });
+  }
+});
+
 test('every script passes bash -n', opts, () => {
   for (const file of fs.readdirSync(path.join(import.meta.dirname, '..', 'scripts'))) {
     const r = bash(`bash -n "scripts/${file}"`);

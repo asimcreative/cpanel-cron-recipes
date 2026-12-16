@@ -10,7 +10,6 @@ plain English with the next run times.**
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Bash 4+](https://img.shields.io/badge/bash-4%2B-4EAA25?logo=gnubash&logoColor=white)
 ![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)
-![Tests: node:test](https://img.shields.io/badge/tests-node%3Atest-brightgreen)
 
 **Live demo: [asimcreative.github.io/cpanel-cron-recipes](https://asimcreative.github.io/cpanel-cron-recipes/)**
 
@@ -29,8 +28,10 @@ Supervisor, no systemd, no root. The usual one-liners copied from Stack
 Overflow half work. The queue worker piles up a new process every minute,
 `wget` fills your home folder with `wp-cron.php.1`, `.2`, `.3`, a `%` in
 `date +%F` silently cuts the command, and backups overwrite the last good
-copy when a dump fails. These recipes are the versions that hold up in
-production, each one a single file you upload and point cron at.
+copy when a dump fails. These recipes avoid those traps, each one a single
+file you upload and point cron at. They are tested with stubbed commands and
+local test servers (see the tests folder), not on every hosting provider, so
+run a recipe once by hand on your account before you add the cron line.
 
 ## Recipes
 

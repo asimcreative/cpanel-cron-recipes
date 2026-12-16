@@ -124,7 +124,11 @@ backup_one() {
         rm -f -- "$tmp"
         return 1
     fi
-    if ! gzip -dc "$tmp" | tail -n 1 | grep -q 'Dump completed'; then
+    # Read the last line first, then match: `... | grep -q` under pipefail
+    # can fail with SIGPIPE even when the text is there.
+    local footer
+    footer=$(gzip -dc "$tmp" 2>/dev/null | tail -n 1) || footer=''
+    if [[ "$footer" != *'Dump completed'* ]]; then
         log "$db: the dump is incomplete (no 'Dump completed' footer), not keeping it" >&2
         rm -f -- "$tmp"
         return 1
