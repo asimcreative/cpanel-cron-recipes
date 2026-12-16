@@ -185,7 +185,7 @@ main() {
 
     local name=${target%/}
     name=${name##*/}
-    name="wp-cron-${name//[^A-Za-z0-9._]/_}-$(printf '%s' "$target" | cksum | cut -d' ' -f1)"
+    name="wp-cron-${name//[^A-Za-z0-9._-]/_}-$(printf '%s' "$target" | cksum | cut -d' ' -f1)"
     if ! acquire_lock "$name"; then
         say "previous run for $target is still going, skipping"
         exit 0

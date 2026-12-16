@@ -94,7 +94,7 @@ main() {
     if [[ "${LOCK:-0}" == 1 ]]; then
         local name=${app%/}
         name=${name##*/}
-        name="schedule-${name//[^A-Za-z0-9._]/_}-$(printf '%s' "$app" | cksum | cut -d' ' -f1)"
+        name="schedule-${name//[^A-Za-z0-9._-]/_}-$(printf '%s' "$app" | cksum | cut -d' ' -f1)"
         if ! acquire_lock "$name"; then
             log "previous schedule:run in $app is still running, skipping this minute" >&2
             exit 0

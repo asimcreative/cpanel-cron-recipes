@@ -82,7 +82,7 @@ LOCK_PATH=''
 lock_name() {
     local app=${1%/} key=$2 base
     base=${app##*/}
-    printf '%s-%s' "${base//[^A-Za-z0-9._]/_}" "$(printf '%s' "$key" | cksum | cut -d' ' -f1)"
+    printf '%s-%s' "${base//[^A-Za-z0-9._-]/_}" "$(printf '%s' "$key" | cksum | cut -d' ' -f1)"
 }
 
 # Try to take a worker slot. Returns 0 with LOCK_PATH set, or 1 if busy.
