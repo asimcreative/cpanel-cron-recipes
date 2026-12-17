@@ -1,13 +1,19 @@
 # cPanel Cron Recipes: cron jobs for shared hosting, plus a cron expression explainer
 
-**Ready-to-use cron job scripts for cPanel and shared hosting: run the Laravel scheduler and queue worker without Supervisor, WordPress real cron, MySQL backups with rotation, log cleanup, cache warming and SSL expiry alerts. Plus a cron expression explainer that turns any crontab line into plain English with the next run times.**
+cPanel Cron Recipes is a free, open-source set of ready-to-use cron job scripts for cPanel and shared hosting, plus an online cron expression explainer that turns any crontab line into plain English with the next run times. The scripts run the Laravel scheduler and queue worker without Supervisor, WordPress real cron, MySQL backups with rotation, log cleanup, cache warming and SSL expiry alerts. Built by [Muhammad Asim Saleem](https://www.asimsaleem.dev).
+
+**Live demo: [asimcreative.github.io/cpanel-cron-recipes](https://asimcreative.github.io/cpanel-cron-recipes/)** · Get the scripts: `git clone https://github.com/asimcreative/cpanel-cron-recipes.git`
 
 [![Live demo](https://img.shields.io/badge/demo-cron%20explainer-ff6c2c)](https://asimcreative.github.io/cpanel-cron-recipes/) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Bash 4+](https://img.shields.io/badge/bash-4%2B-4EAA25?logo=gnubash&logoColor=white)
 ![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)
 [![CI](https://github.com/asimcreative/cpanel-cron-recipes/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/cpanel-cron-recipes/actions/workflows/ci.yml)
 
-**Live demo: [asimcreative.github.io/cpanel-cron-recipes](https://asimcreative.github.io/cpanel-cron-recipes/)**
+[![Cron expression explainer showing a cron line in plain English, its five fields and the next run times](docs/screenshot.png)](https://asimcreative.github.io/cpanel-cron-recipes/)
+
+## Sample output
+
+What the explainer says for a few expressions (output of `describe()` from `js/lib/describe.js`; the notes in brackets summarise the warnings the page's Checks panel shows for them):
 
 ```text
 */5 * * * *          Every 5 minutes
@@ -129,17 +135,33 @@ It follows Vixie cron and cronie, which cPanel servers use: `0` and `7` are Sund
 
 ## FAQ
 
-**Does this need root or SSH?** No. Everything works from cPanel's File Manager and Cron Jobs pages. Terminal just makes uploading faster.
+### Is it free?
 
-**My host only allows cron every 5 minutes. Can I use the Laravel scheduler?** Yes. Run `laravel-schedule.sh` with `*/5 * * * *` and schedule your tasks on 5 minute boundaries (`everyFiveMinutes()`, `dailyAt('02:05')`).
+Yes. The scripts, guides and the explainer are open source under the MIT licence. The explainer runs entirely in your browser and sends nothing anywhere.
 
-**Should I turn on `LOCK=1` for the scheduler?** Only if runs pile up and hit your process limit. Laravel already stops a task from overlapping itself with `->withoutOverlapping()`, and skipping a whole minute can skip a task that was due in it.
+### Does this need root or SSH?
 
-**Where do the lock files go?** `~/.cron-locks/`, one folder per job. Change it with `LOCK_DIR`.
+No. Everything works from cPanel's File Manager and Cron Jobs pages. Terminal just makes uploading faster.
 
-**Will it work on a VPS, DirectAdmin or Plesk?** Yes. The scripts are plain Bash for any Linux server; only the guides talk about cPanel's screens.
+### My host only allows cron every 5 minutes. Can I use the Laravel scheduler?
 
-**Windows line endings broke the script.** Run `sed -i 's/\r$//' ~/cron/*.sh`. Download the raw files from GitHub to avoid it.
+Yes. Run `laravel-schedule.sh` with `*/5 * * * *` and schedule your tasks on 5 minute boundaries (`everyFiveMinutes()`, `dailyAt('02:05')`).
+
+### Should I turn on `LOCK=1` for the scheduler?
+
+Only if runs pile up and hit your process limit. Laravel already stops a task from overlapping itself with `->withoutOverlapping()`, and skipping a whole minute can skip a task that was due in it.
+
+### Where do the lock files go?
+
+`~/.cron-locks/`, one folder per job. Change it with `LOCK_DIR`.
+
+### Will it work on a VPS, DirectAdmin or Plesk?
+
+Yes. The scripts are plain Bash for any Linux server; only the guides talk about cPanel's screens.
+
+### Windows line endings broke the script. How do I fix it?
+
+Run `sed -i 's/\r$//' ~/cron/*.sh`. Download the raw files from GitHub to avoid it.
 
 ## Development
 
