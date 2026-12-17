@@ -10,6 +10,7 @@ plain English with the next run times.**
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Bash 4+](https://img.shields.io/badge/bash-4%2B-4EAA25?logo=gnubash&logoColor=white)
 ![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)
+[![CI](https://github.com/asimcreative/cpanel-cron-recipes/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/cpanel-cron-recipes/actions/workflows/ci.yml)
 
 **Live demo: [asimcreative.github.io/cpanel-cron-recipes](https://asimcreative.github.io/cpanel-cron-recipes/)**
 
