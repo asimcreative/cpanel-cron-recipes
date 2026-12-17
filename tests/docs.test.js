@@ -5,7 +5,7 @@ import path from 'node:path';
 import { describe } from '../js/lib/describe.js';
 
 const root = path.join(import.meta.dirname, '..');
-const markdown = ['README.md', 'CHANGELOG.md', ...fs.readdirSync(path.join(root, 'docs')).map((f) => `docs/${f}`)];
+const markdown = ['README.md', 'CHANGELOG.md', ...fs.readdirSync(path.join(root, 'docs')).filter((f) => f.endsWith('.md')).map((f) => `docs/${f}`)];
 
 for (const file of markdown) {
   test(`${file}: relative links point at existing files`, () => {

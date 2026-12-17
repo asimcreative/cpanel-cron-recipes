@@ -127,8 +127,9 @@ kbd {
 }
 
 .wrap {
-  width: min(1080px, 100% - 2rem);
-  margin-inline: auto;
+  box-sizing: border-box;
+  width: 100%;
+  padding-inline: clamp(16px, 3vw, 48px);
 }
 
 .icon {
@@ -538,7 +539,7 @@ h1 {
 
 .recipes {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
   gap: 1rem;
 }
 
@@ -584,8 +585,15 @@ h1 {
   gap: 0.4rem;
 }
 
+.syntax-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
 .diagram {
-  margin: 0 0 1rem;
+  margin: 0;
   padding: 1rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -631,7 +639,46 @@ th {
   margin: 1.2rem 0 0;
   padding-left: 1.2rem;
   display: grid;
-  gap: 0.4rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
+  gap: 0.4rem 2.5rem;
+}
+
+/* About and FAQ ------------------------------------------------------------ */
+
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 1.5rem 2.5rem;
+  align-items: start;
+}
+
+.about-text p {
+  margin: 0 0 0.8rem;
+  color: var(--text-muted);
+}
+
+.faq-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 1rem;
+}
+
+.faq-item {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elev);
+}
+
+.faq-item h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+}
+
+.faq-item p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.92rem;
 }
 
 /* Footer ------------------------------------------------------------------ */
@@ -676,6 +723,12 @@ th {
   }
 
   .details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1000px) {
+  .about {
     grid-template-columns: minmax(0, 1fr);
   }
 }
