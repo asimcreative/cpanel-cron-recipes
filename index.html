@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cron Expression Explainer for cPanel: crontab to plain English and next run times</title>
-  <meta name="description" content="Paste a cron expression or a whole cPanel cron job line and read it in plain English, with the next run times, field by field meaning and warnings for common crontab mistakes. Plus ready cron scripts for Laravel, WordPress, backups and more.">
+  <title>Cron Expression Explainer and cPanel Cron Job Recipes</title>
+  <meta name="description" content="Explain any cron expression in plain English with the next run times and mistake checks, plus cron scripts for Laravel, WordPress and MySQL backups.">
   <meta name="author" content="Muhammad Asim Saleem">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#0d0f14" media="(prefers-color-scheme: dark)">
@@ -16,9 +16,90 @@
   <meta property="og:description" content="Turn any cron expression into plain English with the next run times and mistake warnings. Ready cron scripts for the Laravel scheduler and queue, WordPress cron, MySQL backups, log cleanup, cache warming and SSL checks.">
   <meta property="og:url" content="https://asimcreative.github.io/cpanel-cron-recipes/">
   <meta property="og:locale" content="en_US">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://asimcreative.github.io/cpanel-cron-recipes/docs/screenshot.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="800">
+  <meta property="og:image:alt" content="Cron expression explainer showing a cron line in plain English, its fields and the next run times">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Cron Expression Explainer for cPanel">
   <meta name="twitter:description" content="Cron expressions in plain English, next run times and crontab mistake checks. Runs in your browser.">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "cPanel Cron Recipes: cron expression explainer",
+  "url": "https://asimcreative.github.io/cpanel-cron-recipes/",
+  "description": "Turns a cron expression or a whole crontab line into plain English with the next run times and checks for common crontab mistakes, plus ready cron scripts for cPanel and shared hosting.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (web browser)",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "image": "https://asimcreative.github.io/cpanel-cron-recipes/docs/screenshot.png",
+  "codeRepository": "https://github.com/asimcreative/cpanel-cron-recipes",
+  "license": "https://opensource.org/licenses/MIT",
+  "author": {
+    "@type": "Person",
+    "name": "Muhammad Asim Saleem",
+    "url": "https://www.asimsaleem.dev",
+    "sameAs": [
+      "https://github.com/asimcreative",
+      "https://www.linkedin.com/in/asimcreative"
+    ]
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is the cron expression explainer free and private?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. It is free and open source under the MIT licence, and it runs entirely in your browser: nothing you type is sent anywhere."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does it need root or SSH access?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The scripts work from cPanel's File Manager and Cron Jobs pages; Terminal only makes uploading faster."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does my cron job run on the 1st and on every Monday?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "When both day of month and day of week are restricted, cron combines them with OR, so 0 0 1 * 1 runs on the 1st and on every Monday. The Checks panel warns about this."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I run a Laravel queue worker on shared hosting without Supervisor?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Run laravel-queue-worker.sh every minute. It keeps one queue:work process alive with a lock file and starts a new one within a minute if it dies, instead of piling up workers."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will the scripts work on a VPS, DirectAdmin or Plesk?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. They are plain Bash for any Linux server; only the guides describe cPanel's screens."
+      }
+    }
+  ]
+}
+  </script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
   <script>
@@ -66,7 +147,7 @@
 
   <main>
     <section class="hero wrap" id="explainer" aria-labelledby="title">
-      <h1 id="title">Cron expression explainer</h1>
+      <h1 id="title">Cron expression explainer for cPanel</h1>
       <p class="lede">Paste a cron expression, or a whole line from cPanel's Cron Jobs page, and read it in plain English with the next run times and warnings for the classic crontab mistakes.</p>
 
       <div class="card explainer">
@@ -125,6 +206,7 @@
 
     <section class="wrap section" id="syntax" aria-labelledby="syntax-title">
       <h2 id="syntax-title" class="section-title">Cron syntax in one minute</h2>
+      <div class="syntax-grid">
       <pre class="diagram" aria-label="Cron field order"><code>┌───────── minute        0-59
 │ ┌─────── hour          0-23
 │ │ ┌───── day of month  1-31
@@ -145,6 +227,7 @@
           </tbody>
         </table>
       </div>
+      </div>
       <ul class="tips">
         <li><strong>Day of month and day of week together mean OR.</strong> <code>0 0 1 * 1</code> runs on the 1st <em>and</em> on every Monday.</li>
         <li><strong>Escape <code>%</code> as <code>\%</code>.</strong> In a crontab an unescaped percent sign ends the command.</li>
@@ -152,6 +235,38 @@
         <li><strong>cron emails what the job prints.</strong> Log to a file with <code>&gt;&gt; /home/USER/logs/job.log 2&gt;&amp;1</code>, or silence it with <code>&gt;/dev/null 2&gt;&amp;1</code>.</li>
         <li><strong>Times are in the server's time zone,</strong> which is often not yours. Use the UTC switch above to compare.</li>
       </ul>
+    </section>
+    <section class="wrap section about" id="about" aria-labelledby="about-title">
+      <div class="about-text">
+        <h2 id="about-title" class="section-title">About this tool</h2>
+        <p>cPanel Cron Recipes is a free, open-source cron expression explainer and a set of ready cron job scripts for cPanel and shared hosting. The explainer turns a cron expression or a whole crontab line into plain English, shows the next run times in your time zone or UTC, and warns about common crontab mistakes. The scripts run the Laravel scheduler and queue worker without Supervisor, WordPress real cron, MySQL backups with rotation, log cleanup, cache warming and SSL expiry checks.</p>
+        <p>Built by <a href="https://www.asimsaleem.dev">Muhammad Asim Saleem</a>. The source, scripts and guides are on <a href="https://github.com/asimcreative/cpanel-cron-recipes">GitHub</a> under the MIT licence.</p>
+      </div>
+      <div class="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title" class="section-title">FAQ</h2>
+        <div class="faq-list">
+        <div class="faq-item">
+          <h3>Is the cron expression explainer free and private?</h3>
+          <p>Yes. It is free and open source under the MIT licence, and it runs entirely in your browser: nothing you type is sent anywhere.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Does it need root or SSH access?</h3>
+          <p>No. The scripts work from cPanel&#x27;s File Manager and Cron Jobs pages; Terminal only makes uploading faster.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Why does my cron job run on the 1st and on every Monday?</h3>
+          <p>When both day of month and day of week are restricted, cron combines them with OR, so <code>0 0 1 * 1</code> runs on the 1st and on every Monday. The Checks panel warns about this.</p>
+        </div>
+        <div class="faq-item">
+          <h3>How do I run a Laravel queue worker on shared hosting without Supervisor?</h3>
+          <p>Run <code>laravel-queue-worker.sh</code> every minute. It keeps one <code>queue:work</code> process alive with a lock file and starts a new one within a minute if it dies, instead of piling up workers.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Will the scripts work on a VPS, DirectAdmin or Plesk?</h3>
+          <p>Yes. They are plain Bash for any Linux server; only the guides describe cPanel&#x27;s screens.</p>
+        </div>
+        </div>
+      </div>
     </section>
   </main>
 

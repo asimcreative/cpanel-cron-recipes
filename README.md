@@ -1,18 +1,19 @@
 # cPanel Cron Recipes: cron jobs for shared hosting, plus a cron expression explainer
 
-**Ready-to-use cron job scripts for cPanel and shared hosting: run the
-Laravel scheduler and queue worker without Supervisor, WordPress real cron,
-MySQL backups with rotation, log cleanup, cache warming and SSL expiry
-alerts. Plus a cron expression explainer that turns any crontab line into
-plain English with the next run times.**
+cPanel Cron Recipes is a free, open-source set of ready-to-use cron job scripts for cPanel and shared hosting, plus an online cron expression explainer that turns any crontab line into plain English with the next run times. The scripts run the Laravel scheduler and queue worker without Supervisor, WordPress real cron, MySQL backups with rotation, log cleanup, cache warming and SSL expiry alerts. Built by [Muhammad Asim Saleem](https://www.asimsaleem.dev).
 
-[![Live demo](https://img.shields.io/badge/demo-cron%20explainer-ff6c2c)](https://asimcreative.github.io/cpanel-cron-recipes/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+**Live demo: [asimcreative.github.io/cpanel-cron-recipes](https://asimcreative.github.io/cpanel-cron-recipes/)** · Get the scripts: `git clone https://github.com/asimcreative/cpanel-cron-recipes.git`
+
+[![Live demo](https://img.shields.io/badge/demo-cron%20explainer-ff6c2c)](https://asimcreative.github.io/cpanel-cron-recipes/) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Bash 4+](https://img.shields.io/badge/bash-4%2B-4EAA25?logo=gnubash&logoColor=white)
 ![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)
 [![CI](https://github.com/asimcreative/cpanel-cron-recipes/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/cpanel-cron-recipes/actions/workflows/ci.yml)
 
-**Live demo: [asimcreative.github.io/cpanel-cron-recipes](https://asimcreative.github.io/cpanel-cron-recipes/)**
+[![Cron expression explainer showing a cron line in plain English, its five fields and the next run times](docs/screenshot.png)](https://asimcreative.github.io/cpanel-cron-recipes/)
+
+## Sample output
+
+What the explainer says for a few expressions (output of `describe()` from `js/lib/describe.js`; the notes in brackets summarise the warnings the page's Checks panel shows for them):
 
 ```text
 */5 * * * *          Every 5 minutes
@@ -24,15 +25,7 @@ plain English with the next run times.**
 
 ## Why
 
-Shared hosting gives you cPanel's Cron Jobs page and nothing else: no
-Supervisor, no systemd, no root. The usual one-liners copied from Stack
-Overflow half work. The queue worker piles up a new process every minute,
-`wget` fills your home folder with `wp-cron.php.1`, `.2`, `.3`, a `%` in
-`date +%F` silently cuts the command, and backups overwrite the last good
-copy when a dump fails. These recipes avoid those traps, each one a single
-file you upload and point cron at. They are tested with stubbed commands and
-local test servers (see the tests folder), not on every hosting provider, so
-run a recipe once by hand on your account before you add the cron line.
+Shared hosting gives you cPanel's Cron Jobs page and nothing else: no Supervisor, no systemd, no root. The usual one-liners copied from Stack Overflow half work. The queue worker piles up a new process every minute, `wget` fills your home folder with `wp-cron.php.1`, `.2`, `.3`, a `%` in `date +%F` silently cuts the command, and backups overwrite the last good copy when a dump fails. These recipes avoid those traps, each one a single file you upload and point cron at. They are tested with stubbed commands and local test servers (see the tests folder), not on every hosting provider, so run a recipe once by hand on your account before you add the cron line.
 
 ## Recipes
 
@@ -48,22 +41,15 @@ run a recipe once by hand on your account before you add the cron line.
 
 Every script:
 
-- is **self-contained**: one file, Bash 4+, no dependencies beyond what a
-  cPanel server already has (`curl`, `gzip`, `openssl`, `mysqldump`);
-- uses **lock folders** (`mkdir`, atomic everywhere, unlike `flock` which is
-  not always installed) with PID checks, so a run killed by the host never
-  blocks the next one;
-- **prints timestamps**, exits non-zero on failure, and has a `QUIET=1`
-  mode so cron only emails you when something is wrong;
-- takes its settings from **environment variables** documented at the top
-  of the file.
+- is **self-contained**: one file, Bash 4+, no dependencies beyond what a cPanel server already has (`curl`, `gzip`, `openssl`, `mysqldump`);
+- uses **lock folders** (`mkdir`, atomic everywhere, unlike `flock` which is not always installed) with PID checks, so a run killed by the host never blocks the next one;
+- **prints timestamps**, exits non-zero on failure, and has a `QUIET=1` mode so cron only emails you when something is wrong;
+- takes its settings from **environment variables** documented at the top of the file.
 
 ## Quick start
 
-1. Upload the scripts you need to `/home/USER/cron/` and create
-   `/home/USER/logs/` (or use Terminal, see [the setup guide](docs/cpanel-cron-setup.md)).
-2. In **cPanel > Cron Jobs**, add the line from the table. For example, the
-   Laravel scheduler and a queue worker:
+1. Upload the scripts you need to `/home/USER/cron/` and create `/home/USER/logs/` (or use Terminal, see [the setup guide](docs/cpanel-cron-setup.md)).
+2. In **cPanel > Cron Jobs**, add the line from the table. For example, the Laravel scheduler and a queue worker:
 
    ```text
    * * * * * /bin/bash /home/USER/cron/laravel-schedule.sh /home/USER/laravel-app >> /home/USER/logs/schedule.log 2>&1
@@ -74,21 +60,13 @@ Every script:
 
 ## Laravel queue worker without Supervisor
 
-Laravel's docs say to use Supervisor, which shared hosting does not have.
-The common workaround, `* * * * * php artisan queue:work`, starts a new
-worker every minute that never exits. Within an hour you hit the process
-limit and the account is suspended.
+Laravel's docs say to use Supervisor, which shared hosting does not have. The common workaround, `* * * * * php artisan queue:work`, starts a new worker every minute that never exits. Within an hour you hit the process limit and the account is suspended.
 
 `laravel-queue-worker.sh` runs every minute and:
 
-1. looks at the lock in `~/.cron-locks/`; if its worker is alive (PID check,
-   and on Linux a check that the process really is `queue:work`), it exits
-   silently;
-2. otherwise it `exec`s into `php artisan queue:work --max-time=3300`, so the
-   lock holds the worker's own PID;
-3. the worker exits after about 55 minutes (fresh memory, fresh code) or
-   after `php artisan queue:restart`, and the next cron minute starts a new
-   one.
+1. looks at the lock in `~/.cron-locks/`; if its worker is alive (PID check, and on Linux a check that the process really is `queue:work`), it exits silently;
+2. otherwise it `exec`s into `php artisan queue:work --max-time=3300`, so the lock holds the worker's own PID;
+3. the worker exits after about 55 minutes (fresh memory, fresh code) or after `php artisan queue:restart`, and the next cron minute starts a new one.
 
 ```text
 # Two workers for the high and default queues, database driver
@@ -109,9 +87,7 @@ define('DISABLE_WP_CRON', true);
 */5 * * * * /bin/bash /home/USER/cron/wp-cron.sh /home/USER/public_html >> /home/USER/logs/wp-cron.log 2>&1
 ```
 
-It uses WP-CLI when available (`wp cron event run --due-now`, every site
-with `MULTISITE=1`), falls back to `php wp-cron.php`, or calls
-`https://example.com/wp-cron.php?doing_wp_cron` over HTTP when you pass a URL.
+It uses WP-CLI when available (`wp cron event run --due-now`, every site with `MULTISITE=1`), falls back to `php wp-cron.php`, or calls `https://example.com/wp-cron.php?doing_wp_cron` over HTTP when you pass a URL.
 
 ## MySQL backups with rotation
 
@@ -126,27 +102,19 @@ password="your password"
 30 2 * * * KEEP=14 /bin/bash /home/USER/cron/db-backup.sh USER_shop USER_blog >> /home/USER/logs/db-backup.log 2>&1
 ```
 
-Writes `~/backups/mysql/<db>/<db>-YYYYMMDD-HHMMSS.sql.gz` with
-`--single-transaction --routines --triggers --no-tablespaces`, checks the
-gzip and the `-- Dump completed` footer, and only then rotates. A failed
-dump never deletes the older good backups.
+Writes `~/backups/mysql/<db>/<db>-YYYYMMDD-HHMMSS.sql.gz` with `--single-transaction --routines --triggers --no-tablespaces`, checks the gzip and the `-- Dump completed` footer, and only then rotates. A failed dump never deletes the older good backups.
 
 ## Cron expression explainer
 
-The [live page](https://asimcreative.github.io/cpanel-cron-recipes/) runs
-entirely in your browser:
+The [live page](https://asimcreative.github.io/cpanel-cron-recipes/) runs entirely in your browser:
 
 - paste an expression or a **whole crontab line**; the command is shown too;
 - plain English description, cPanel's five fields explained one by one;
 - the **next 8 run times** in your time zone or UTC, 24 or 12 hour clock;
-- **checks** for real mistakes: `*` in the minute field, day of month plus
-  day of week (OR), days that do not exist, unescaped `%`, plain `php`,
-  missing output redirect, `queue:work` that never exits, `wget` litter,
-  6-field Quartz expressions and `?`/`L`/`W`/`#`;
+- **checks** for real mistakes: `*` in the minute field, day of month plus day of week (OR), days that do not exist, unescaped `%`, plain `php`, missing output redirect, `queue:work` that never exits, `wget` litter, 6-field Quartz expressions and `?`/`L`/`W`/`#`;
 - cPanel's "Common Settings" as one-click presets and a shareable link.
 
-The logic is plain ES modules in [`js/lib/`](js/lib) and can be used on its
-own:
+The logic is plain ES modules in [`js/lib/`](js/lib) and can be used on its own:
 
 ```js
 import { describe } from './js/lib/describe.js';
@@ -158,43 +126,42 @@ nextRuns('0 0 29 2 *', { count: 2, utc: true }); // the next two 29 Februaries
 lint('* 2 * * *');                         // [{ level: 'warning', code: 'every-minute-in-hour', ... }]
 ```
 
-It follows Vixie cron and cronie, which cPanel servers use: `0` and `7` are
-Sunday, names like `JAN` and `MON-FRI`, `a/n` steps, the `@daily` style
-macros, and the rule that day of month and day of week are combined with OR
-when both are restricted.
+It follows Vixie cron and cronie, which cPanel servers use: `0` and `7` are Sunday, names like `JAN` and `MON-FRI`, `a/n` steps, the `@daily` style macros, and the rule that day of month and day of week are combined with OR when both are restricted.
 
 ## Guides
 
-- [Setting up cron jobs in cPanel](docs/cpanel-cron-setup.md): uploading,
-  cron email, PHP paths, settings in the cron line, server time zone, limits.
-- [Cron job troubleshooting](docs/troubleshooting.md): works in Terminal but
-  not in cron, `%`, CRLF, wrong times, Laravel and WordPress specifics.
+- [Setting up cron jobs in cPanel](docs/cpanel-cron-setup.md): uploading, cron email, PHP paths, settings in the cron line, server time zone, limits.
+- [Cron job troubleshooting](docs/troubleshooting.md): works in Terminal but not in cron, `%`, CRLF, wrong times, Laravel and WordPress specifics.
 
 ## FAQ
 
-**Does this need root or SSH?**
-No. Everything works from cPanel's File Manager and Cron Jobs pages.
-Terminal just makes uploading faster.
+### Is it free?
 
-**My host only allows cron every 5 minutes. Can I use the Laravel scheduler?**
-Yes. Run `laravel-schedule.sh` with `*/5 * * * *` and schedule your tasks on
-5 minute boundaries (`everyFiveMinutes()`, `dailyAt('02:05')`).
+Yes. The scripts, guides and the explainer are open source under the MIT licence. The explainer runs entirely in your browser and sends nothing anywhere.
 
-**Should I turn on `LOCK=1` for the scheduler?**
-Only if runs pile up and hit your process limit. Laravel already stops a
-task from overlapping itself with `->withoutOverlapping()`, and skipping a
-whole minute can skip a task that was due in it.
+### Does this need root or SSH?
 
-**Where do the lock files go?**
+No. Everything works from cPanel's File Manager and Cron Jobs pages. Terminal just makes uploading faster.
+
+### My host only allows cron every 5 minutes. Can I use the Laravel scheduler?
+
+Yes. Run `laravel-schedule.sh` with `*/5 * * * *` and schedule your tasks on 5 minute boundaries (`everyFiveMinutes()`, `dailyAt('02:05')`).
+
+### Should I turn on `LOCK=1` for the scheduler?
+
+Only if runs pile up and hit your process limit. Laravel already stops a task from overlapping itself with `->withoutOverlapping()`, and skipping a whole minute can skip a task that was due in it.
+
+### Where do the lock files go?
+
 `~/.cron-locks/`, one folder per job. Change it with `LOCK_DIR`.
 
-**Will it work on a VPS, DirectAdmin or Plesk?**
-Yes. The scripts are plain Bash for any Linux server; only the guides talk
-about cPanel's screens.
+### Will it work on a VPS, DirectAdmin or Plesk?
 
-**Windows line endings broke the script.**
-Run `sed -i 's/\r$//' ~/cron/*.sh`. Download the raw files from GitHub to
-avoid it.
+Yes. The scripts are plain Bash for any Linux server; only the guides talk about cPanel's screens.
+
+### Windows line endings broke the script. How do I fix it?
+
+Run `sed -i 's/\r$//' ~/cron/*.sh`. Download the raw files from GitHub to avoid it.
 
 ## Development
 
@@ -203,10 +170,7 @@ npm test          # node --test: explainer logic and every script
 npx serve .       # the explainer page at http://localhost:3000
 ```
 
-The script tests run each script with Bash against stub `php`, `wp` and
-`mysqldump` programs, temporary folders, and HTTP/TLS servers on
-`127.0.0.1`. They never touch your home folder or the internet. On Windows
-they use Git Bash.
+The script tests run each script with Bash against stub `php`, `wp` and `mysqldump` programs, temporary folders, and HTTP/TLS servers on `127.0.0.1`. They never touch your home folder or the internet. On Windows they use Git Bash.
 
 ```text
 index.html, css/, js/main.js   the explainer page
@@ -221,6 +185,4 @@ tests/                         node:test suites
 
 [MIT](LICENSE) © 2026 Muhammad Asim Saleem.
 
-Built by [Asim Saleem](https://www.asimsaleem.dev), a Laravel and PHP
-developer in Karachi who has set up more cron jobs on shared hosting than he
-would like to admit.
+Built by [Asim Saleem](https://www.asimsaleem.dev), a Laravel and PHP developer in Karachi who has set up more cron jobs on shared hosting than he would like to admit.
