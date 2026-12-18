@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- The schedule checker warned that wget "litters the home directory" for the common combined flags `wget -qO- URL` and `wget -qO /dev/null URL`, and for `--output-document=`. Any `-O` (alone or combined) or `--output-document` writes to one fixed name, so those commands are no longer flagged.
+
 ## 1.0.1 - 2026-12-16
 
 ### Fixed

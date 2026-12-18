@@ -80,7 +80,9 @@ function checkCommand(command) {
   if (/\bartisan\s+queue:(work|listen)\b/.test(command) && !/--stop-when-empty|--max-time|--max-jobs/.test(command)) {
     out.push(finding('warning', 'queue-forever', 'queue:work without --stop-when-empty or --max-time never exits, so every cron run starts another worker. Use scripts/laravel-queue-worker.sh, which keeps exactly one worker alive with a lock file.'));
   }
-  if (/\bwget\b/.test(command) && !/-O\s*-|-O\s*\/dev\/null|-q.*-O|--spider|--delete-after/.test(command)) {
+  // Any -O (also combined, as in -qO- or -qO /dev/null) or --output-document
+  // writes to one fixed name, so only a wget without them leaves numbered copies.
+  if (/\bwget\b/.test(command) && !/(^|\s)-[a-zA-Z]*O|--output-document\b|--spider|--delete-after/.test(command)) {
     out.push(finding('warning', 'wget-files', 'wget saves every response as a new file in your home directory (wp-cron.php.1, .2, ...). Add -q -O /dev/null, or use curl -fsS -o /dev/null.'));
   }
   return out;
