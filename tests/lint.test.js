@@ -70,4 +70,8 @@ test('a queue worker that never exits', () => {
 test('wget that litters the home directory', () => {
   assert.ok(codes('*/15 * * * * wget https://example.com/wp-cron.php >/dev/null 2>&1').includes('wget-files'));
   assert.ok(!codes('*/15 * * * * wget -q -O /dev/null https://example.com/wp-cron.php >/dev/null 2>&1').includes('wget-files'));
+  for (const quiet of ['wget -qO- https://example.com/wp-cron.php', 'wget -qO /dev/null https://example.com/wp-cron.php', 'wget -O- https://example.com/wp-cron.php', 'wget --output-document=/dev/null https://example.com/wp-cron.php', 'wget -q --spider https://example.com/wp-cron.php']) {
+    assert.ok(!codes(`*/15 * * * * ${quiet} >/dev/null 2>&1`).includes('wget-files'), quiet);
+  }
+  assert.ok(codes('*/15 * * * * wget -q https://example.com/wp-cron.php >/dev/null 2>&1').includes('wget-files'));
 });
