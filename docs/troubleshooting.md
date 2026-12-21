@@ -43,7 +43,7 @@ Every line a job prints is emailed. Redirect output to a log file:
 ... >> /home/USER/logs/job.log 2>&1
 ```
 
-or throw it away with `>/dev/null 2>&1`. Note that `>/dev/null` alone still emails errors, because errors go to stderr (`2>`).
+or throw it away with `>/dev/null 2>&1`. Note that `>/dev/null` alone still emails errors, because errors go to stderr (`2>`). The order matters: `2>&1 >/dev/null` also still emails errors, because `2>&1` copies where output goes at that moment, which is the email. Put `2>&1` last.
 
 ## wget leaves files like `wp-cron.php.1` in your home folder
 

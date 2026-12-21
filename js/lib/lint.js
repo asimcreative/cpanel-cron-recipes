@@ -71,6 +71,11 @@ function checkCommand(command) {
   } else if (/>\s*\/dev\/null(?!\s*2>&1)/.test(command) && !/2>/.test(command)) {
     out.push(finding('info', 'stderr', 'Only standard output is discarded; errors (stderr) are still emailed. Add 2>&1 to send both to the same place.'));
   }
+  // Redirections apply from left to right, so 2>&1 before the file still
+  // points at the old stdout, which is the email.
+  if (/2>&1\s+(1?>>?)\s*[^\s&]/.test(command)) {
+    out.push(finding('warning', 'redirect-order', '2>&1 comes before the output redirection, so errors still go to the email instead of the file. Put it last: > /dev/null 2>&1 or >> /home/USER/logs/job.log 2>&1.'));
+  }
   if (/(^|[\s;&|])php\s/.test(command) && !/\/php\S*\s/.test(command)) {
     out.push(finding('info', 'php-path', 'Use the full PHP path. cron runs with a minimal PATH, and plain "php" may be a different (older) version: try /usr/local/bin/php on cPanel, or /opt/cpanel/ea-php83/root/usr/bin/php for a specific version.'));
   }
