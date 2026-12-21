@@ -64,6 +64,26 @@ test('wp-cron: MULTISITE=1 runs every site of the network', opts, async (t) => {
   ]);
 });
 
+test('wp-cron: MULTISITE=1 does not take PHP notices for site URLs', opts, async (t) => {
+  const s = wordpress(t);
+  const noisy = stub(path.join(s.dir, 'bin', 'wp-noisy'), [
+    `echo "wp $*" >> "${posix(path.join(s.dir, 'calls.log'))}"`,
+    'if [[ "$*" == *"site list"* ]]; then',
+    '  echo "PHP Deprecated:  Optional parameter in plugin.php on line 3" >&2',
+    "  printf '\\nWarning: something on stdout\\nhttps://a.example/\\n'",
+    'fi',
+  ].join('\n'));
+  let r = await run('wp-cron.sh', [s.site], { env: { ...s.env, WP_CLI: noisy, MULTISITE: '1' }, home: s.dir });
+  assert.equal(r.code, 0, r.stderr);
+  assert.deepEqual(s.calls().slice(1), [`wp --path=${s.site} --url=https://a.example/ cron event run --due-now --quiet`]);
+  assert.match(r.stderr, /PHP Deprecated/);
+
+  const broken = stub(path.join(s.dir, 'bin', 'wp-broken'), 'echo "Error: This is not a multisite installation." >&2\nexit 1');
+  r = await run('wp-cron.sh', [s.site], { env: { ...s.env, WP_CLI: broken, MULTISITE: '1' }, home: s.dir });
+  assert.equal(r.code, 2);
+  assert.match(r.stderr, /not a multisite installation[\s\S]*could not list sites/);
+});
+
 test('wp-cron: METHOD=php runs wp-cron.php from the WordPress folder', opts, async (t) => {
   const s = wordpress(t);
   const r = await run('wp-cron.sh', [s.site], { env: { ...s.env, METHOD: 'php' }, home: s.dir });
