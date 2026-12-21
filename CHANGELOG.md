@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Fixed
 
 - The schedule checker warned that wget "litters the home directory" for the common combined flags `wget -qO- URL` and `wget -qO /dev/null URL`, and for `--output-document=`. Any `-O` (alone or combined) or `--output-document` writes to one fixed name, so those commands are no longer flagged.
+- `wp-cron.sh` with `MULTISITE=1` read the error output of `wp site list` as part of the site list, so a PHP deprecation notice or WP-CLI warning was run as `--url="PHP Deprecated: ..."` and the job failed. Only lines that are URLs are used now, and the messages still reach the log.
 
 ## 1.0.1 - 2026-12-16
 

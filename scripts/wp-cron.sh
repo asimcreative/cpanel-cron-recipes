@@ -124,9 +124,11 @@ run_wp_cli() {
     [[ -n "$wp" ]] || die "WP-CLI not found; set WP_CLI or use METHOD=php"
     if [[ "${MULTISITE:-0}" == 1 ]]; then
         local urls
-        urls=$("$wp" --path="$dir" site list --field=url 2>&1) || die "could not list sites: $urls"
+        # stderr stays out of the list: PHP notices and WP-CLI warnings are
+        # printed there even when the command works, and are not site URLs.
+        urls=$("$wp" --path="$dir" site list --field=url) || die "could not list sites (see the WP-CLI message above)"
         while IFS= read -r url; do
-            [[ -n "$url" ]] || continue
+            [[ "$url" =~ ^https?:// ]] || continue
             say "running due events for $url"
             "$wp" --path="$dir" --url="$url" cron event run --due-now --quiet || status=$?
         done <<< "$urls"
