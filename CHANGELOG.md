@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## Unreleased
 
+### Added
+
+- The schedule checker warns when `2>&1` comes before the output redirection (`job.sh 2>&1 > /dev/null`). In that order errors still go to the cron email, not to the file. `docs/troubleshooting.md` explains the order too.
+
 ### Fixed
 
 - The schedule checker warned that wget "litters the home directory" for the common combined flags `wget -qO- URL` and `wget -qO /dev/null URL`, and for `--output-document=`. Any `-O` (alone or combined) or `--output-document` writes to one fixed name, so those commands are no longer flagged.

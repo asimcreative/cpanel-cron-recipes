@@ -55,6 +55,15 @@ test('output handling', () => {
   assert.deepEqual(codes('0 2 * * * /home/u/job.sh > /dev/null 2>&1'), []);
 });
 
+test('2>&1 before the output redirection', () => {
+  assert.deepEqual(codes('0 2 * * * /home/u/job.sh 2>&1 > /dev/null'), ['redirect-order']);
+  assert.deepEqual(codes('0 2 * * * /home/u/job.sh 2>&1 >> /home/u/logs/job.log'), ['redirect-order']);
+  assert.deepEqual(codes('0 2 * * * /home/u/job.sh 2>&1 1>/dev/null'), ['redirect-order']);
+  for (const fine of ['> /dev/null 2>&1', '>> /home/u/logs/job.log 2>&1', '2>&1 | tee -a /home/u/logs/job.log', '2>&1 | grep error > /home/u/errors.txt', '> /dev/null 2>&1; echo done >> /home/u/logs/done.log']) {
+    assert.ok(!codes(`0 2 * * * /home/u/job.sh ${fine}`).includes('redirect-order'), fine);
+  }
+});
+
 test('plain php and relative paths', () => {
   assert.ok(codes('0 2 * * * php /home/u/app/artisan inspire >/dev/null 2>&1').includes('php-path'));
   assert.ok(!codes('0 2 * * * /usr/local/bin/php /home/u/app/artisan inspire >/dev/null 2>&1').includes('php-path'));
