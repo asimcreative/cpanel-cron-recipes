@@ -32,6 +32,10 @@ test('7 as Sunday is explained', () => {
   assert.ok(codes('0 0 * * 7').includes('sunday-7'));
   assert.ok(codes('0 0 * * 5-7').includes('sunday-7'));
   assert.ok(!codes('0 0 * * 1-5').includes('sunday-7'));
+  // A step of 7 is not the day 7.
+  assert.ok(!codes('0 0 * * */7').includes('sunday-7'));
+  assert.ok(!codes('0 0 * * 1-5/7').includes('sunday-7'));
+  assert.ok(codes('0 0 * * 1,7').includes('sunday-7'));
 });
 
 test('days missing from some months, and schedules that never run', () => {

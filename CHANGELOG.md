@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- The schedule checker no longer says "0 and 7 both mean Sunday" for a day-of-week step of 7, such as `*/7` or `1-5/7`. Only a 7 used as a day value triggers the note.
+
 ## 1.1.0 - 2026-12-21
 
 ### Added
