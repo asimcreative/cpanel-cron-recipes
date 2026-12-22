@@ -40,7 +40,7 @@ function checkSchedule(cron, from) {
     out.push(finding('warning', 'day-or', `Both day of month (${cron.dayOfMonth.text}) and day of week (${cron.dayOfWeek.text}) are set, so cron runs when EITHER matches, not only when both do. To run on, say, the first Monday, use day 1-7 here and check the weekday in the command: [ "$(date +\\%u)" = 1 ] && your-command`));
   }
 
-  if (cron.dayOfWeek.text.split(/[,-/]/).includes('7')) {
+  if (cron.dayOfWeek.text.split(',').some((part) => part.split('/')[0].split('-').includes('7'))) {
     out.push(finding('info', 'sunday-7', '0 and 7 both mean Sunday.'));
   }
 
